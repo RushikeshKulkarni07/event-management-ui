@@ -1,0 +1,84 @@
+[
+  {
+    "id": 1,
+    "image": "https://images.unsplash.com/photo-1517433456452-f9633a875f6f?q=80&w=1200&auto=format&fit=crop",
+    "title": "National Hackathon Event",
+    "description": "Plan a large-scale hackathon with venue setup, reliable Wi‑Fi and power, registration and team coordination, mentor zones, judging criteria and scoring, live leaderboard, and a closing prize ceremony.",
+    "cost": "Rs 200 onwards",
+    "location": "Delhi NCR",
+    "duration": "4-6 hours"
+  },
+  {
+    "id": 2,
+    "image": "https://www.bookeventz.com/blog/wp-content/uploads/2016/01/freshers-party.png",
+    "title": "College Fresher Party",
+    "description": "Kick off the new academic year with a high‑energy fresher’s party featuring DJ, themed décor, ice‑breaker games, introductions, fun awards, photo booths, and a seamless stage and AV setup.",
+    "cost": "Rs 400 onwards",
+    "location": "Jaipur, Rajasthan",
+    "duration": "Full Day"
+  },
+  {
+  "id": 3,
+    "image": "https://media.licdn.com/dms/image/v2/D560BAQFAOFeTyMlQVA/company-logo_200_200/company-logo_200_200/0/1737348652432/pioneer_kitcoek_logo?e=2147483647&v=beta&t=pz-kUMNbyHox6PDTgISCz_a_4--6NpBCDTRNVfVnOWo",
+    "title": "Pioneer Technical Event",
+    "description": "Host a flagship technical event with speaker sessions, workshops, project showcases, robust registration, live scheduling, sponsor booths, judging panels, and professional stage and networking zones.",
+    "cost": "Rs Free",
+    "location": "Lucknow, UP",
+    "duration": "3 hours"
+},
+{
+  "id": 4,
+  "image": "https://i.ytimg.com/vi/GKwZlxQ2ARE/hq720.jpg?sqp=-oaymwE7CK4FEIIDSFryq4qpAy0IARUAAAAAGAElAADIQj0AgKJD8AEB-AH-CYAC0AWKAgwIABABGDQgUCh_MA8=&rs=AOn4CLD3BWfryWNTpYLx7bOkdNWOZMDLYQ",
+  "title": "Meraki",
+  "description": "An experiential, design‑forward event crafted with heart—ambient lighting, artful installations, curated music, bespoke décor, and seamless production for a memorable, intimate atmosphere.",
+  "cost": "Rs Free ",
+  "location": "Pune, Maharashtra",
+  "duration": "3-5 hours"
+},
+
+  {
+    "id": 5,
+    "image": "https://curlytales.com/wp-content/uploads/2024/09/dandiya-garba-in-Ahmedabad.jpg",
+    "title": "Garbha Dandiya Event",
+    "description": "Celebrate the festive spirit with a traditional Garba & Dandiya night—vibrant décor, authentic music, sound and lighting, dandiya sticks, dress‑code coordination, anchors, and security management.",
+    "cost": "Rs 150 onwards",
+    "location": "Mumbai, Maharashtra",
+    "duration": "3-5 hours"
+  },
+  {
+    "id": 6,
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTP_FbrnEXHkHPPGUjhsmIJg41GFNi4_2NJeLVtwt8Ejr4wsezm6GFWhs5awhvSnaIABtQ&usqp=CAU",
+    "title": "Cultural Fest",
+    "description": "From music and dance to food and crafts, we organize vibrant cultural fests that leave lasting memories. Includes stalls, performances, and art displays.",
+    "cost": "Rs 400 onwards",
+    "location": "Chennai, Tamil Nadu",
+    "duration": "Full Day"
+  },
+  {
+    "id": 7,
+    "image": "https://www.bookeventz.com/blog/wp-content/uploads/2016/01/freshers-party.png",
+    "title": "College Freshers Party",
+    "description": "Freshers party where new students can meet and greet with other students and enjoy the party.",
+    "cost": "Rs 2500 onwards",
+    "location": "Hyderabad, Telangana",
+    "duration": "6 hours"
+  },
+  {
+    "id": 8,
+    "image": "https://www.shutterstock.com/image-photo/johannesburg-gauteng-south-africa-06092010-600nw-1375254728.jpg",
+    "title": "Corporate Gala Night",
+    "description": "Host a professional yet elegant event for your team and clients with our end-to-end corporate event solutions including stage, lighting, awards, and team-building games.",
+    "cost": "Rs 750 onwards",
+    "location": "Bangalore, Karnataka",
+    "duration": "Evening to Night"
+  },
+  {
+    "id": 9,
+    "image": "https://dittonmanor.com/wp-content/uploads/2024/09/how-to-plan-a-christmas-party.jpg",
+    "title": "Festive Theme Parties",
+    "description": "Celebrate festivals like Diwali, Christmas, or Holi with custom-themed decorations, joyful activities, snacks, and giveaways for guests.",
+    "cost": "Rs 3000 onwards",
+    "location": "Ahmedabad, Gujarat",
+    "duration": "Evening"
+  }
+]

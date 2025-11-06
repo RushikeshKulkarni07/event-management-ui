@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Eventique</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <!-- Navigation -->
+    <nav class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold">Admin Dashboard</h1>
+            <button id="logoutBtn" class="bg-blue-700 px-4 py-2 rounded hover:bg-blue-800">
+                Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-4">
+        <!-- Create/Edit Event Form -->
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4" id="formTitle">Create New Event</h2>
+            <form id="eventForm" class="space-y-4">
+                <input type="hidden" id="eventId">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Event Name</label>
+                        <input type="text" id="eventName" required
+                            class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Date</label>
+                        <input type="date" id="eventDate" required
+                            class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Time</label>
+                        <input type="time" id="eventTime" required
+                            class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Location</label>
+                        <input type="text" id="eventLocation" required
+                            class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Description</label>
+                        <textarea id="eventDescription" rows="3" required
+                            class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" id="cancelEdit" class="hidden px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                        Create Event
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Events List -->
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-bold mb-4">Manage Events</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full table-auto">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">Event Name</th>
+                            <th class="px-4 py-2 text-left">Date</th>
+                            <th class="px-4 py-2 text-left">Location</th>
+                            <th class="px-4 py-2 text-center">Registrations</th>
+                            <th class="px-4 py-2 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsList">
+                        <!-- Events will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="registrationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+        <div class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Event Registrations</h3>
+                <button class="text-gray-500 hover:text-gray-700" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="registrationsList" class="max-h-96 overflow-y-auto">
+                <!-- Registrations will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+        // Initialize Firebase with your config
+        const firebaseConfig = {
+            // Your Firebase config here
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+
+        // Check authentication
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                loadEvents();
+            } else {
+                window.location.href = '/sign-in.html';
+            }
+        });
+
+        // Form handling
+        const eventForm = document.getElementById('eventForm');
+        const formTitle = document.getElementById('formTitle');
+        const cancelEdit = document.getElementById('cancelEdit');
+        let isEditing = false;
+
+        eventForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const eventData = {
+                name: document.getElementById('eventName').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                location: document.getElementById('eventLocation').value,
+                description: document.getElementById('eventDescription').value,
+                createdBy: currentUser.uid,
+                createdAt: new Date().toISOString()
+            };
+
+            try {
+                if (isEditing) {
+                    const eventId = document.getElementById('eventId').value;
+                    await updateDoc(doc(db, 'events', eventId), eventData);
+                } else {
+                    await addDoc(collection(db, 'events'), eventData);
+                }
+                
+                eventForm.reset();
+                resetForm();
+                loadEvents();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error saving event');
+            }
+        });
+
+        // Load events
+        async function loadEvents() {
+            const eventsList = document.getElementById('eventsList');
+            eventsList.innerHTML = '';
+
+            try {
+                const querySnapshot = await getDocs(collection(db, 'events'));
+                querySnapshot.forEach(doc => {
+                    const event = doc.data();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-4 py-2">${event.name}</td>
+                        <td class="px-4 py-2">${event.date}</td>
+                        <td class="px-4 py-2">${event.location}</td>
+                        <td class="px-4 py-2 text-center">
+                            <button onclick="viewRegistrations('${doc.id}')" class="text-blue-600 hover:text-blue-800">
+                                View Registrations
+                            </button>
+                        </td>
+                        <td class="px-4 py-2 text-center">
+                            <button onclick="editEvent('${doc.id}')" class="text-blue-600 hover:text-blue-800 mr-2">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteEvent('${doc.id}')" class="text-red-600 hover:text-red-800">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    eventsList.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        // Edit event
+        window.editEvent = async (eventId) => {
+            const docSnap = await getDoc(doc(db, 'events', eventId));
+            if (docSnap.exists()) {
+                const event = docSnap.data();
+                document.getElementById('eventId').value = eventId;
+                document.getElementById('eventName').value = event.name;
+                document.getElementById('eventDate').value = event.date;
+                document.getElementById('eventTime').value = event.time;
+                document.getElementById('eventLocation').value = event.location;
+                document.getElementById('eventDescription').value = event.description;
+                
+                formTitle.textContent = 'Edit Event';
+                cancelEdit.classList.remove('hidden');
+                isEditing = true;
+            }
+        };
+
+        // Delete event
+        window.deleteEvent = async (eventId) => {
+            if (confirm('Are you sure you want to delete this event?')) {
+                try {
+                    await deleteDoc(doc(db, 'events', eventId));
+                    loadEvents();
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error deleting event');
+                }
+            }
+        };
+
+        // View registrations
+        window.viewRegistrations = async (eventId) => {
+            const modal = document.getElementById('registrationModal');
+            const registrationsList = document.getElementById('registrationsList');
+            
+            try {
+                const registrationsQuery = query(collection(db, 'registrations'), where('eventId', '==', eventId));
+                const querySnapshot = await getDocs(registrationsQuery);
+                
+                let html = '<ul class="divide-y">';
+                querySnapshot.forEach(doc => {
+                    const registration = doc.data();
+                    html += `
+                        <li class="py-3">
+                            <p class="font-medium">${registration.userName}</p>
+                            <p class="text-sm text-gray-500">${registration.email}</p>
+                            <p class="text-sm text-gray-500">Registered: ${new Date(registration.registeredAt).toLocaleDateString()}</p>
+                        </li>
+                    `;
+                });
+                html += '</ul>';
+                
+                registrationsList.innerHTML = html || '<p class="text-center py-4">No registrations yet</p>';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error loading registrations');
+            }
+        };
+
+        // Close modal
+        window.closeModal = () => {
+            const modal = document.getElementById('registrationModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // Reset form
+        function resetForm() {
+            formTitle.textContent = 'Create New Event';
+            cancelEdit.classList.add('hidden');
+            isEditing = false;
+            eventForm.reset();
+        }
+
+        // Cancel edit
+        cancelEdit.addEventListener('click', resetForm);
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                window.location.href = '/sign-in.html';
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
